@@ -36,13 +36,16 @@ class ParcelImages(torch.utils.data.Dataset):
         d = np.load(DATA / "cifar10k.npz")
         self.x, self.y = d[f"x_{split}"], d[f"y_{split}"]
         self.tf = T.Compose([T.ToTensor(), T.Normalize(MEAN, STD)])
+        # Preprocess once (same PIL resize + normalize as before), not again every epoch/batch.
+        self.data = torch.stack([
+            self.tf(Image.fromarray(im).resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)) for im in self.x
+        ])
 
     def __len__(self):
         return len(self.y)
 
     def __getitem__(self, i):
-        img = Image.fromarray(self.x[i]).resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)
-        return self.tf(img), int(self.y[i])
+        return self.data[i], int(self.y[i])
 
 
 def build_model() -> torch.nn.Module:
