@@ -1,0 +1,7 @@
+{
+  "tag": "cache-preproc",
+  "data_wait_ms": 0.4321159999562951,
+  "compute_ms": 21.875097999782156,
+  "time": 1796151674.0404527,
+  "device": "cuda"
+}
