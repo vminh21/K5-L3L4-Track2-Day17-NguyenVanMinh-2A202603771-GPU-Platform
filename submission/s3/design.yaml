@@ -1,0 +1,71 @@
+# Section 3 · machine-readable half of the design. The checker recomputes every number here.
+# DESIGN.md explains WHY. All load and price numbers below are ASSUMPTIONS (stated in assumption_why).
+app:
+  name: "LogiX-VN parcel image classifier for 100 sorting stations"
+  one_line: "Cameras at each conveyor photograph every parcel; the ResNet-18 from section 1 classifies it so the diverter sends it to the right chute."
+load:
+  peak_rps: 600       # 100 stations x 3 parcels/s at peak x 2 cameras (top + side) per parcel
+  peak_to_avg: 3      # sorting waves after trucks unload vs. the rest of the shift
+  slo_p95_ms: 200     # the diverter is ~0.5 m downstream of the camera at ~2 m/s -> 250 ms budget, keep 50 ms margin
+  assumption_why: "Today 1 station runs the model; 100x = 100 stations. 3 parcels/s is the conveyor peak rate assumed for one line; 2 images per parcel; waves of 3x the daily average when trucks arrive. SLO comes from conveyor geometry, not from user patience."
+tiers:
+  - name: ingest-api
+    kind: Deployment
+    bound: cpu          # JPEG decode + resize to 64x64 in Python/PIL: the step that was the bottleneck in section 1 baseline
+    load_share: 1.0
+    per_replica_rps: 150
+    target_util: 0.6
+    replicas_peak: 7    # ceil(600 * 1.0 / (150 * 0.6)) = ceil(6.67)
+    replicas_min: 3
+    latency_s: 0.02
+    in_flight: 12       # L = 600 * 0.02
+    cold_start_s: 10
+    scale_signal: concurrency
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: classifier
+    kind: Deployment
+    bound: gpu
+    load_share: 1.0
+    per_replica_rps: 1000   # derived from section 1: X = 19162 img/s at batch 256 offline; a serving replica adds HTTP, deserialisation and a batching window, so plan for ~5% of X
+    target_util: 0.5
+    replicas_peak: 2    # ceil(600 * 1.0 / (1000 * 0.5)) = ceil(1.2)
+    replicas_min: 1
+    latency_s: 0.02     # ~10 ms batching window + p95 8.1 ms for a 256 batch (section 1)
+    in_flight: 12       # L = 600 * 0.02
+    cold_start_s: 45    # section 1 T_cold 0.22 s is model load + first batch only; add pod scheduling, image pull (cached) and CUDA context
+    scale_signal: queue_depth
+    gpu: {type: nvidia-t4, per_replica: 1, sharing: dedicated}
+  - name: result-writer
+    kind: Deployment
+    bound: io
+    load_share: 1.0
+    per_replica_rps: 500    # async writes to the sorting DB: IO-bound, so concurrency (not cores) sets the rate (section 2 W3)
+    target_util: 0.7
+    replicas_peak: 2    # ceil(600 * 1.0 / (500 * 0.7)) = ceil(1.71)
+    replicas_min: 1
+    latency_s: 0.03
+    in_flight: 18       # L = 600 * 0.03
+    cold_start_s: 5
+    scale_signal: queue_depth
+    gpu: {type: none, per_replica: 0, sharing: none}
+evidence:             # copied from results/s1.json and results/s2.json
+  from_s1: {X_gpu_img_s: 19162.143147289196, T_cold_s: 0.2194586329997037}
+  from_s2: {queue_policy_p95_wait_s: 1, cpu_policy_p95_wait_s: 176}
+cost:
+  gpu_hour_usd: 0.35            # assumed on-demand price of one T4 GPU (verify for the chosen cloud/region)
+  gpu_hours_per_day_min: 24     # 1 classifier replica all day
+  gpu_hours_per_day_peak: 30    # 2 replicas for ~6 h of sorting waves + 1 replica for 18 h
+  usd_per_1k_requests: 0.000608 # 30 GPU-h * 0.35 = $10.5/day over 600/3 rps * 86400 s = 17.28 M requests/day (GPU only)
+failure_modes:
+  - what: "Truck-unload wave: arrivals jump 3x faster than a 45 s GPU cold start"
+    detect: "Queue depth and age of oldest queued image (> 0.5 s) on the classifier queue"
+    respond: "Scale on queue depth (KEDA), keep headroom = lambda * T_cold of warm capacity, and pre-scale on the known truck schedule"
+  - what: "Lighting/camera change at one station (night shift glare, dirty lens) silently lowers accuracy"
+    detect: "Per-station rate of low-confidence predictions (max softmax < 0.6) vs. its 7-day baseline"
+    respond: "Route low-confidence parcels to the manual sorting lane and alert that station's operator to clean/adjust the camera"
+  - what: "Training-serving skew after a model or preprocessing update (e.g. different resize than training)"
+    detect: "Shadow traffic: new version must agree >= 98% with the current one on the same images (same guard as section 1)"
+    respond: "Block the rollout; roll back the Deployment to the previous image"
+  - what: "GPU node lost (preemption or Xid error) during a wave"
+    detect: "Classifier readiness failing, DCGM Xid events, queue age rising"
+    respond: "PodDisruptionBudget keeps 1 replica; parcels whose deadline passes go to the manual lane instead of waiting"

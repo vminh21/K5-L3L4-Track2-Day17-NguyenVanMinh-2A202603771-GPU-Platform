@@ -1,0 +1,19 @@
+# Scale on the work that is waiting (section 2: CPU policy p95 wait 176 s vs queue policy 1 s).
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: parcel-classifier
+spec:
+  scaleTargetRef:
+    name: parcel-classifier
+  minReplicaCount: 1
+  maxReplicaCount: 4
+  pollingInterval: 5               # same decision interval as lab/s2/policy.py DECIDE_EVERY
+  cooldownPeriod: 60               # scale down slowly: a dropped GPU pod costs ~45 s cold start to get back
+  triggers:
+    - type: redis-streams
+      metadata:
+        address: redis.logix.svc:6379
+        stream: parcel-images
+        consumerGroup: classifier
+        pendingEntriesCount: "500"   # ~ one replica's capacity (1000 rps x 0.5 utilisation) per second of backlog

@@ -1,0 +1,45 @@
+# GPU tier: ResNet-18 parcel classifier (section 1 model, channels-last + fp16 autocast, batch up to 256).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parcel-classifier
+  labels: {app: parcel-classifier, tier: classifier}
+spec:
+  replicas: 1                      # replicas_min; KEDA (classifier-autoscale.yaml) scales 1..4
+  selector:
+    matchLabels: {app: parcel-classifier}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}   # never drop below current capacity during a rollout
+  template:
+    metadata:
+      labels: {app: parcel-classifier, tier: classifier}
+    spec:
+      nodeSelector:
+        cloud.google.com/gke-accelerator: nvidia-tesla-t4
+      tolerations:
+        - {key: nvidia.com/gpu, operator: Exists, effect: NoSchedule}
+      terminationGracePeriodSeconds: 30   # finish the in-flight batch before exit
+      containers:
+        - name: classifier
+          image: registry.example.com/logix/parcel-classifier:1.0.0
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: MAX_BATCH, value: "256"}
+            - {name: BATCH_WINDOW_MS, value: "10"}
+          resources:
+            requests: {cpu: "2", memory: 4Gi, nvidia.com/gpu: 1}
+            limits: {cpu: "4", memory: 6Gi, nvidia.com/gpu: 1}
+          startupProbe:                    # allows the slow part of cold start (CUDA context + weights)
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:                  # /ready returns 200 only after weights are loaded AND one warm-up batch ran
+            httpGet: {path: /ready, port: http}
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /live, port: http}
+            periodSeconds: 10
+            failureThreshold: 3
