@@ -1,0 +1,24 @@
+{
+  "w": "w1",
+  "mode": "processes",
+  "seconds": {
+    "1": 1.4922507079900242,
+    "2": 0.8360091670183465,
+    "4": 0.4731112080044113,
+    "8": 0.37928816699422896
+  },
+  "time": 1796154343.765842,
+  "fingerprint": {
+    "python": "3.12.16",
+    "os": "Darwin 25.6.0",
+    "machine": "arm64",
+    "cpu_count": 11,
+    "node_hash": "a96c4c2eb386",
+    "time": 1796154343.7658958,
+    "torch": "2.15.0",
+    "torch_cuda": null,
+    "torch_hip": null,
+    "cuda_available": false,
+    "mps_available": true
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "time": 1796154344.570127,
+  "matrix": {
+    "n": 4,
+    "seconds": {
+      "w1/sequential": 1.3907274160301313,
+      "w1/threads": 1.3536440420430154,
+      "w1/processes": 0.4897871249704622,
+      "w1/async": 1.3899597499985248,
+      "w2/sequential": 0.8810513330390677,
+      "w2/threads": 0.2436913749552332,
+      "w2/processes": 0.32579337497008964,
+      "w2/async": 0.8738435000414029,
+      "w3/sequential": 5.962051416980103,
+      "w3/threads": 1.5050009999540634,
+      "w3/processes": 1.6292888329480775,
+      "w3/async": 1.5125157499569468
+    },
+    "time": 1796154335.0563169,
+    "fingerprint": {
+      "python": "3.12.16",
+      "os": "Darwin 25.6.0",
+      "machine": "arm64",
+      "cpu_count": 11,
+      "node_hash": "a96c4c2eb386",
+      "time": 1796154335.056421,
+      "torch": "2.15.0",
+      "torch_cuda": null,
+      "torch_hip": null,
+      "cuda_available": false,
+      "mps_available": true
+    },
+    "predictions_sha": "a93e61359a7d8337",
+    "predictions_mtime": 1796154308.6520295
+  },
+  "scale_w1_processes": {
+    "w": "w1",
+    "mode": "processes",
+    "seconds": {
+      "1": 1.4922507079900242,
+      "2": 0.8360091670183465,
+      "4": 0.4731112080044113,
+      "8": 0.37928816699422896
+    },
+    "time": 1796154343.765842,
+    "fingerprint": {
+      "python": "3.12.16",
+      "os": "Darwin 25.6.0",
+      "machine": "arm64",
+      "cpu_count": 11,
+      "node_hash": "a96c4c2eb386",
+      "time": 1796154343.7658958,
+      "torch": "2.15.0",
+      "torch_cuda": null,
+      "torch_hip": null,
+      "cuda_available": false,
+      "mps_available": true
+    }
+  },
+  "shard": {
+    "n": 4,
+    "total": 6000,
+    "processed_once": 6000,
+    "duplicates": 0,
+    "missing": 0,
+    "per_worker": {
+      "0": 1535,
+      "1": 1474,
+      "2": 1464,
+      "3": 1527
+    },
+    "per_worker_s": {
+      "0": 0.5875076670199633,
+      "1": 0.5623196249944158,
+      "2": 0.5573730409960262,
+      "3": 0.5764567499863915
+    },
+    "wall_s": 0.7338281670236029,
+    "imbalance": 1.0233333333333334,
+    "time": 1796152377.687903
+  },
+  "autoscale_cpu_sim": {
+    "seed": 1668,
+    "cold_s": 0.2194586329997037,
+    "p95_wait_s": 176,
+    "slo_violation_rate": 0.9461279461279462,
+    "worker_seconds": 261.0,
+    "late_task_seconds": 182790.0,
+    "cost": 36819.0,
+    "scale_changes": 0,
+    "served": 2079,
+    "time": 1796152440.420434
+  },
+  "autoscale_queue_sim": {
+    "seed": 1668,
+    "cold_s": 0.2194586329997037,
+    "p95_wait_s": 1,
+    "slo_violation_rate": 0.0,
+    "worker_seconds": 430.0,
+    "late_task_seconds": 0.0,
+    "cost": 430.0,
+    "scale_changes": 10,
+    "served": 2079,
+    "time": 1796152440.482178
+  }
+}
