@@ -1,0 +1,53 @@
+{
+  "n_workers": 4,
+  "reps": 5,
+  "multiprocessing_spawn": {
+    "wall_s_runs": [
+      1.163541209010873,
+      1.165183624951169,
+      1.182871041004546,
+      1.1713915409636684,
+      1.1451039999956265
+    ],
+    "wall_s_first": 1.163541209010873,
+    "wall_s_median_warm": 1.1682875829574186,
+    "processed_once": 6000,
+    "duplicates": 0,
+    "missing": 0,
+    "imbalance": 1.0233333333333334,
+    "per_worker": {
+      "0": 1535,
+      "3": 1527,
+      "1": 1474,
+      "2": 1464
+    },
+    "note": "lab/s2/distdata.run: new spawn processes every run"
+  },
+  "ray_local": {
+    "wall_s_runs": [
+      1.6781668330077082,
+      0.5835086249862798,
+      0.5858665829873644,
+      0.5837039590114728,
+      0.6009228340117261
+    ],
+    "wall_s_first": 1.6781668330077082,
+    "wall_s_median_warm": 0.5847852709994186,
+    "processed_once": 6000,
+    "duplicates": 0,
+    "missing": 0,
+    "imbalance": 1.0233333333333334,
+    "per_worker": {
+      "0": 1535,
+      "1": 1474,
+      "2": 1464,
+      "3": 1527
+    },
+    "ray_init_s": 5.577260082995053,
+    "note": "ray.init once; worker processes reused across runs"
+  },
+  "ray": "2.60.1",
+  "python": "3.12.16",
+  "cpu_count": 11,
+  "time": 1796196155.67078
+}

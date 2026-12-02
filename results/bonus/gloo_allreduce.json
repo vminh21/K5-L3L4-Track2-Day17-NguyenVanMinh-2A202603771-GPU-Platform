@@ -1,0 +1,96 @@
+{
+  "what": "torch.distributed gloo all_reduce (float32 sum) on CPU, localhost; median of 10 reps after 3 warm-up, max over ranks",
+  "formula": "T_ring = 2(N-1)/N * S / B",
+  "B_bytes_per_s": 7717210667.650585,
+  "p2p_size_MB": 64,
+  "rows": [
+    {
+      "N": 2,
+      "S_MB": 1,
+      "measured_ms": 0.623667030595243,
+      "ring_model_ms": 0.1358750000690634,
+      "measured_over_model": 4.590005742618153
+    },
+    {
+      "N": 2,
+      "S_MB": 4,
+      "measured_ms": 1.7058744560927153,
+      "ring_model_ms": 0.5435000002762536,
+      "measured_over_model": 3.1386834502771714
+    },
+    {
+      "N": 2,
+      "S_MB": 16,
+      "measured_ms": 4.23456309363246,
+      "ring_model_ms": 2.1740000011050142,
+      "measured_over_model": 1.9478211092364717
+    },
+    {
+      "N": 2,
+      "S_MB": 64,
+      "measured_ms": 15.900729224085808,
+      "ring_model_ms": 8.696000004420057,
+      "measured_over_model": 1.8285107194116474
+    },
+    {
+      "N": 3,
+      "S_MB": 1,
+      "measured_ms": 1.4514375943690538,
+      "ring_model_ms": 0.18116666675875118,
+      "measured_over_model": 8.011615052242732
+    },
+    {
+      "N": 3,
+      "S_MB": 4,
+      "measured_ms": 1.3278124388307333,
+      "ring_model_ms": 0.7246666670350047,
+      "measured_over_model": 1.8323078723401443
+    },
+    {
+      "N": 3,
+      "S_MB": 16,
+      "measured_ms": 6.383875384926796,
+      "ring_model_ms": 2.898666668140019,
+      "measured_over_model": 2.2023489127237674
+    },
+    {
+      "N": 3,
+      "S_MB": 64,
+      "measured_ms": 25.358103215694427,
+      "ring_model_ms": 11.594666672560075,
+      "measured_over_model": 2.1870489192851816
+    },
+    {
+      "N": 4,
+      "S_MB": 1,
+      "measured_ms": 2.2360836155712605,
+      "ring_model_ms": 0.20381250010359508,
+      "measured_over_model": 10.971278083702863
+    },
+    {
+      "N": 4,
+      "S_MB": 4,
+      "measured_ms": 2.277146093547344,
+      "ring_model_ms": 0.8152500004143803,
+      "measured_over_model": 2.79318747916578
+    },
+    {
+      "N": 4,
+      "S_MB": 16,
+      "measured_ms": 8.807582780718803,
+      "ring_model_ms": 3.2610000016575214,
+      "measured_over_model": 2.7008840160202485
+    },
+    {
+      "N": 4,
+      "S_MB": 64,
+      "measured_ms": 34.39110517501831,
+      "ring_model_ms": 13.044000006630085,
+      "measured_over_model": 2.6365459335738874
+    }
+  ],
+  "torch": "2.15.0",
+  "python": "3.12.16",
+  "cpu_count": 11,
+  "time": 1796195330.219008
+}
